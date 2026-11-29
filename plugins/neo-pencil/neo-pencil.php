@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Neo Pencil
  * Description: Optional authenticated inline text and media editing for Neo Content.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Requires PHP: 8.1
  */
 defined('ABSPATH') || exit;
@@ -43,6 +43,7 @@ add_action('wp_enqueue_scripts',function() {
     $id=get_queried_object_id();
     if (!neo_pencil_available()) return;
     wp_enqueue_style('neo-pencil-controls',plugins_url('controls.css',__FILE__),[],filemtime(__DIR__.'/controls.css'));
+    wp_enqueue_script('neo-pencil-launcher',plugins_url('launcher.js',__FILE__),[],filemtime(__DIR__.'/launcher.js'),true);
     if (empty($_GET['neo-pencil'])) return;
     wp_enqueue_media();
     wp_enqueue_script('neo-pencil',plugins_url('pencil.js',__FILE__),['media-views'],filemtime(__DIR__.'/pencil.js'),true);
