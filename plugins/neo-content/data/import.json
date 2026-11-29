@@ -6953,6 +6953,16 @@
       "alt": "GMP compliance consultation team"
     },
     {
+      "key": "catalog-10-4",
+      "group": "catalog-10",
+      "group_label": "Engineering Service",
+      "type": "neo_service",
+      "title": "EPC Project",
+      "order": 3,
+      "image": "assets/products/engineering-services/epc-project.jpg",
+      "alt": "Engineering, procurement and construction project services"
+    },
+    {
       "key": "catalog-11-1",
       "group": "catalog-11",
       "group_label": "Raw Materials",
