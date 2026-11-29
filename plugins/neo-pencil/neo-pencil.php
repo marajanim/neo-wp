@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Neo Pencil
  * Description: Optional authenticated inline text and media editing for Neo Content.
- * Version: 0.1.2
+ * Version: 0.1.3
  * Requires PHP: 8.1
  */
 defined('ABSPATH') || exit;

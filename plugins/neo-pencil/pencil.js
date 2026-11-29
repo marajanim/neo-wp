@@ -11,7 +11,7 @@
     dialog{position:fixed;margin:auto;border:1px solid #dfd1f1;border-radius:14px;padding:22px;width:min(420px,calc(100vw - 28px));box-shadow:0 18px 80px #0004;max-height:85vh;overflow:auto;color:inherit;background:#fff}
     dialog::backdrop{background:#160c2422}h2{font-size:16px;margin:0 0 8px}.scope{font-size:12px;color:#695a7b;margin-bottom:12px}textarea{font:inherit;resize:vertical;width:100%;min-height:120px;padding:10px;border:1px solid #a379d1;border-radius:7px;cursor:text}textarea:focus{outline:2px solid #c99af8}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.error{color:#ad123b;white-space:pre-wrap;margin-top:8px}img{max-width:100%;max-height:220px}.toast{position:fixed;bottom:85px;left:20px;background:#251533;color:#fff;padding:10px 16px;border-radius:9px;z-index:2147483601}
     @media(max-width:480px){.bar{left:12px;right:12px;bottom:12px;gap:10px;padding:10px}.bar span{font-size:12px}.bar button{margin-left:auto}}
-    </style><div class="bar"><strong>✎ Pencil</strong><span>Click text or an image</span><button id="done">Done</button></div>
+    </style><div class="bar"><strong>✎ Pencil</strong><span>Click content to edit · Tabs navigate normally · Shift-click a tab to edit its label</span><button id="done">Done</button></div>
     <dialog aria-labelledby="title"><h2 id="title"></h2><div class="scope"></div><textarea aria-label="Text"></textarea><div class="media" hidden><img alt="Selected image"><button id="choose">Choose image</button></div><div class="error" role="alert"></div><div class="actions"><button id="cancel">Cancel</button><button id="save" class="primary">Save to website</button></div></dialog><div class="toast" role="status" hidden></div>`;
   document.body.append(root);
   const style = document.createElement('style');
@@ -42,6 +42,7 @@
   async function open(event) {
     const element = event.target.closest('[data-neo-field],[data-neo-image]');
     if (!element || dialog.open || event.target.closest('#neo-pencil-root')) return;
+    if (element.matches('[role="tab"]') && !event.shiftKey) return;
     event.preventDefault(); event.stopImmediatePropagation();
     const key = element.dataset.neoField || element.dataset.neoImage;
     const owner = element.dataset.neoOwner ?? element.closest('footer')?.dataset.neoOwner ?? config.owner;
