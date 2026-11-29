@@ -411,3 +411,27 @@
 </div>
 </section>
 </main>
+
+<div aria-hidden="true" aria-label="Gallery image preview" aria-modal="true" class="gallery-lightbox" role="dialog">
+<button aria-label="Close gallery preview" class="gallery-lightbox-backdrop" type="button"></button>
+<figure class="gallery-lightbox-panel">
+<img alt="" src="" />
+<figcaption></figcaption>
+</figure>
+<button aria-label="Close gallery preview" class="gallery-lightbox-close" title="Close" type="button">
+<svg aria-hidden="true" viewBox="0 0 24 24">
+<path d="m6.4 5 12.6 12.6-1.4 1.4L5 6.4 6.4 5Z"></path>
+<path d="M17.6 5 19 6.4 6.4 19 5 17.6 17.6 5Z"></path>
+</svg>
+</button>
+<button aria-label="Previous image" class="gallery-lightbox-prev" title="Previous" type="button">
+<svg aria-hidden="true" viewBox="0 0 24 24">
+<path d="M15.7 4.3 8 12l7.7 7.7-1.4 1.4L5.2 12l9.1-9.1 1.4 1.4Z"></path>
+</svg>
+</button>
+<button aria-label="Next image" class="gallery-lightbox-next" title="Next" type="button">
+<svg aria-hidden="true" viewBox="0 0 24 24">
+<path d="m8.3 4.3 1.4-1.4 9.1 9.1-9.1 9.1-1.4-1.4L16 12 8.3 4.3Z"></path>
+</svg>
+</button>
+</div>

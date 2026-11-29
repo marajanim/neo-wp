@@ -2882,6 +2882,41 @@
           "group": "products-content-section"
         },
         {
+          "key": "neo_products_services_161",
+          "label": "Button text: Raw Materials",
+          "type": "textarea",
+          "value": "RAW MATERIALS",
+          "group": "products-content-section"
+        },
+        {
+          "key": "neo_products_services_162",
+          "label": "Heading: Raw materials and packaging solutions.",
+          "type": "textarea",
+          "value": "Raw materials and packaging solutions.",
+          "group": "products-content-section"
+        },
+        {
+          "key": "neo_products_services_163",
+          "label": "Heading: Pharmaceutical Ingredients & Primary Packaging",
+          "type": "textarea",
+          "value": "Pharmaceutical Ingredients & Primary Packaging",
+          "group": "products-content-section"
+        },
+        {
+          "key": "neo_products_services_164",
+          "label": "Text: Global Sourcing, Supply & Technology Collaboration",
+          "type": "textarea",
+          "value": "Global Sourcing, Supply & Technology Collaboration",
+          "group": "products-content-section"
+        },
+        {
+          "key": "neo_products_services_165",
+          "label": "Text: Raw Material & Packaging Segment",
+          "type": "textarea",
+          "value": "Raw Material & Packaging Segment",
+          "group": "products-content-section"
+        },
+        {
           "key": "neo_products_services_159",
           "label": "Heading: Our engineering services.",
           "type": "textarea",
@@ -6664,8 +6699,58 @@
       "type": "neo_product",
       "title": "Drying",
       "order": 2,
-      "image": "assets/responsive/dpb-drying-oven-3b38c24a4852-600.webp",
-      "alt": "LAST Technology drying system"
+      "image": "assets/products/freeze-drying/last-td-drying-side.jpg",
+      "alt": "LAST Technology TD cGMP dry heat drying chamber"
+    },
+    {
+      "key": "catalog-03-4",
+      "group": "catalog-03",
+      "group_label": "Autoclave Sterilizer",
+      "type": "neo_product",
+      "title": "WASHING EQUIPMENT FOR GLASSWARES/ COMPONENTS",
+      "order": 3,
+      "image": "assets/products/freeze-drying/last-ucw-glassware-components.png",
+      "alt": "LAST Technology UCW washing equipment for pharmaceutical glassware and components"
+    },
+    {
+      "key": "catalog-03-5",
+      "group": "catalog-03",
+      "group_label": "Autoclave Sterilizer",
+      "type": "neo_product",
+      "title": "DRY HEAT STERILIZER",
+      "order": 4,
+      "image": "assets/products/freeze-drying/last-dhs.png",
+      "alt": "LAST Technology DHS depyrogenation oven and dry heat sterilizer"
+    },
+    {
+      "key": "catalog-03-6",
+      "group": "catalog-03",
+      "group_label": "Autoclave Sterilizer",
+      "type": "neo_product",
+      "title": "CLOSURE PROCESSING EQUIPMENT",
+      "order": 5,
+      "image": "assets/products/freeze-drying/last-cpe-cpe-w.png",
+      "alt": "LAST Technology CPE and CPE-W pharmaceutical closure processing equipment"
+    },
+    {
+      "key": "catalog-03-7",
+      "group": "catalog-03",
+      "group_label": "Autoclave Sterilizer",
+      "type": "neo_product",
+      "title": "TERMINAL STERILIZERS",
+      "order": 6,
+      "image": "assets/products/freeze-drying/last-ts-ow.png",
+      "alt": "LAST Technology TS-OW terminal sterilizer"
+    },
+    {
+      "key": "catalog-03-8",
+      "group": "catalog-03",
+      "group_label": "Autoclave Sterilizer",
+      "type": "neo_product",
+      "title": "DRY HEAT DRYER",
+      "order": 7,
+      "image": "assets/products/freeze-drying/last-td.png",
+      "alt": "LAST Technology TD cGMP dry heat dryer"
     },
     {
       "key": "catalog-04-1",
@@ -6866,6 +6951,106 @@
       "order": 2,
       "image": "assets/responsive/gmp-compliance-consultation-ed5d878d4e78-702.webp",
       "alt": "GMP compliance consultation team"
+    },
+    {
+      "key": "catalog-11-1",
+      "group": "catalog-11",
+      "group_label": "Raw Materials",
+      "type": "neo_product",
+      "title": "Active Pharmaceutical Ingredients (APIs)",
+      "order": 0,
+      "image": "assets/products/raw-materials/active-pharmaceutical-ingredients.jpeg",
+      "alt": "Active pharmaceutical ingredients sourcing and supply"
+    },
+    {
+      "key": "catalog-11-2",
+      "group": "catalog-11",
+      "group_label": "Raw Materials",
+      "type": "neo_product",
+      "title": "Pharmaceutical Excipients",
+      "order": 1,
+      "image": "assets/products/raw-materials/pharmaceutical-excipients.jpeg",
+      "alt": "Pharmaceutical excipient ingredients"
+    },
+    {
+      "key": "catalog-11-3",
+      "group": "catalog-11",
+      "group_label": "Raw Materials",
+      "type": "neo_product",
+      "title": "Nutraceutical Ingredients",
+      "order": 2,
+      "image": "assets/products/raw-materials/nutraceutical-ingredients.jpeg",
+      "alt": "Nutraceutical and health ingredients"
+    },
+    {
+      "key": "catalog-11-4",
+      "group": "catalog-11",
+      "group_label": "Raw Materials",
+      "type": "neo_product",
+      "title": "Pharmaceutical Chemicals",
+      "order": 3,
+      "image": "assets/products/raw-materials/pharmaceutical-chemicals.jpeg",
+      "alt": "Specialty chemicals used in pharmaceutical manufacturing"
+    },
+    {
+      "key": "catalog-11-5",
+      "group": "catalog-11",
+      "group_label": "Raw Materials",
+      "type": "neo_product",
+      "title": "API Intermediates",
+      "order": 4,
+      "image": "assets/products/raw-materials/api-intermediates.jpeg",
+      "alt": "API intermediates and pharmaceutical building blocks"
+    },
+    {
+      "key": "catalog-11-6",
+      "group": "catalog-11",
+      "group_label": "Raw Materials",
+      "type": "neo_product",
+      "title": "Technology Transfer",
+      "order": 5,
+      "image": "assets/products/raw-materials/technology-transfer.jpeg",
+      "alt": "Pharmaceutical technology transfer and technical collaboration"
+    },
+    {
+      "key": "catalog-11-7",
+      "group": "catalog-11",
+      "group_label": "Raw Materials",
+      "type": "neo_product",
+      "title": "Pharmaceutical Primary Packaging Materials",
+      "order": 6,
+      "image": "assets/products/raw-materials/primary-packaging-materials.jpeg",
+      "alt": "Pharmaceutical primary packaging materials"
+    },
+    {
+      "key": "catalog-11-8",
+      "group": "catalog-11",
+      "group_label": "Raw Materials",
+      "type": "neo_product",
+      "title": "Pharmaceutical Bottles & Closures",
+      "order": 7,
+      "image": "assets/products/raw-materials/pharmaceutical-bottles-closures.png",
+      "alt": "Pharmaceutical glass bottles and elastomer closures"
+    },
+    {
+      "key": "catalog-11-9",
+      "group": "catalog-11",
+      "group_label": "Raw Materials",
+      "type": "neo_product",
+      "title": "Syringe and Cartridge",
+      "order": 8,
+      "image": "assets/products/raw-materials/prefillable-syringe-barrels.png",
+      "alt": "Glass barrels for prefillable pharmaceutical syringes"
+    },
+    {
+      "key": "catalog-11-10",
+      "group": "catalog-11",
+      "group_label": "Raw Materials",
+      "type": "neo_product",
+      "title": "Pharmaceutical Glass Vials",
+      "order": 9,
+      "image": "assets/products/raw-materials/pharmaceutical-glass-vials.png",
+      "alt": "Clear pharmaceutical glass vials"
     }
   ]
 }

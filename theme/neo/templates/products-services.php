@@ -28,6 +28,7 @@
 <button aria-controls="osd-panel" aria-selected="false" class="tab-trigger" data-neo-field="neo_products_services_014" id="tab-osd" role="tab"><?php neo_text('neo_products_services_014'); ?></button>
 <button aria-controls="packaging-panel" aria-selected="false" class="tab-trigger" data-neo-field="neo_products_services_015" id="tab-packaging" role="tab"><?php neo_text('neo_products_services_015'); ?></button>
 <button aria-controls="utilities-panel" aria-selected="false" class="tab-trigger" data-neo-field="neo_products_services_016" id="tab-utilities" role="tab"><?php neo_text('neo_products_services_016'); ?></button>
+<button aria-controls="raw-materials-panel" aria-selected="false" class="tab-trigger" data-neo-field="neo_products_services_161" id="tab-raw-materials" role="tab"><?php neo_text('neo_products_services_161'); ?></button>
 <button aria-controls="services-panel" aria-selected="false" class="tab-trigger" data-neo-field="neo_products_services_017" id="tab-services" role="tab"><?php neo_text('neo_products_services_017'); ?></button>
 </div>
 </div>
@@ -244,6 +245,32 @@
 </tr>
 </thead>
 <tbody><?php neo_catalog_rows('catalog-09', 'neo_product'); ?></tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+
+<div aria-labelledby="tab-raw-materials" class="tab-panel" id="raw-materials-panel" role="tabpanel">
+<div class="category-header">
+<div>
+<h2 data-neo-field="neo_products_services_162"><?php neo_text('neo_products_services_162'); ?></h2>
+</div>
+</div>
+<div class="products-display">
+<div class="sub-category-block">
+<div class="sub-category-title">
+<h3 data-neo-field="neo_products_services_163"><?php neo_text('neo_products_services_163'); ?></h3>
+<span data-neo-field="neo_products_services_164"><?php neo_text('neo_products_services_164'); ?></span>
+</div>
+<div class="specs-table-container">
+<table class="specs-table">
+<thead>
+<tr>
+<th data-neo-field="neo_products_services_165"><?php neo_text('neo_products_services_165'); ?></th>
+</tr>
+</thead>
+<tbody><?php neo_catalog_rows('catalog-11', 'neo_product'); ?></tbody>
 </table>
 </div>
 </div>

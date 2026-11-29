@@ -12986,7 +12986,8 @@ html.nav-menu-lock body {
 
 /* Product page editorial experience */
 .products-hero {
-  min-height: max(760px, 100svh);
+  height: clamp(580px, 70svh, 640px);
+  min-height: 580px;
   border-bottom: 0;
   isolation: isolate;
 }
@@ -13009,9 +13010,10 @@ html.nav-menu-lock body {
 }
 
 .products-hero-sticky {
-  min-height: max(760px, 100svh);
+  height: 100%;
+  min-height: 580px;
   align-items: end;
-  padding: clamp(140px, 18vh, 210px) var(--edge) clamp(72px, 9vh, 108px);
+  padding: clamp(100px, 13vh, 150px) var(--edge) clamp(54px, 7vh, 78px);
   text-align: left;
 }
 
@@ -13026,13 +13028,14 @@ html.nav-menu-lock body {
   width: min(100%, 1360px);
   max-width: none;
   grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.55fr);
-  gap: clamp(36px, 7vw, 110px);
+  column-gap: clamp(36px, 7vw, 110px);
+  row-gap: 32px;
   align-items: end;
 }
 
 .products-hero .eyebrow {
   grid-column: 1;
-  margin: 0 0 24px;
+  margin: 0 0 8px;
   color: var(--primary);
   letter-spacing: 0.14em;
 }

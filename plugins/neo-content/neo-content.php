@@ -166,6 +166,9 @@ function neo_import_media($relative, $root, $alt='') {
     wp_mkdir_p(dirname($target));
     if (!copy($source,$target)) throw new RuntimeException('Could not copy '.$relative);
     $mime=wp_check_filetype($target)['type'];
+    // WordPress excludes SVG from the upload allowlist, but the bundled logo
+    // assets are trusted project files and still need an image MIME type.
+    if (!$mime && strtolower(pathinfo($target, PATHINFO_EXTENSION)) === 'svg') $mime='image/svg+xml';
     $id=wp_insert_attachment(['post_mime_type'=>$mime,'post_title'=>sanitize_text_field(pathinfo($relative,PATHINFO_FILENAME)),'post_status'=>'inherit'],$target,0,true);
     if (is_wp_error($id)) throw new RuntimeException($id->get_error_message());
     require_once ABSPATH.'wp-admin/includes/image.php';
