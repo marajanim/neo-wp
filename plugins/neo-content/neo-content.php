@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Neo Content
  * Description: Free structured content, migration and shared editing services for Neo.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Requires PHP: 8.1
  */
 defined('ABSPATH') || exit;
@@ -177,6 +177,37 @@ function neo_import_media($relative, $root, $alt='') {
     update_post_meta($id,'_neo_import_path',$relative);
     return $cache[$relative]=$id;
 }
+function neo_import_catalog_record($record, $root) {
+    $existing=get_posts(['post_type'=>$record['type'],'meta_key'=>'_neo_import_key','meta_value'=>$record['key'],'fields'=>'ids','numberposts'=>1,'post_status'=>'any']);
+    if ($existing) return (int)$existing[0];
+    $image=neo_import_media($record['image'],$root,$record['alt']);
+    $term=term_exists($record['group'],'neo_catalog_group');
+    if (!$term) $term=wp_insert_term($record['group_label'],'neo_catalog_group',['slug'=>$record['group']]);
+    if (is_wp_error($term)) throw new RuntimeException($term->get_error_message());
+    $id=wp_insert_post(['post_type'=>$record['type'],'post_title'=>$record['title'],'post_status'=>'publish','menu_order'=>$record['order']],true);
+    if (is_wp_error($id)) throw new RuntimeException($id->get_error_message());
+    update_post_meta($id,'_neo_import_key',$record['key']);
+    wp_set_object_terms($id,[(int)$term['term_id']],'neo_catalog_group');
+    foreach (['catalog_image'=>$image,'catalog_order'=>$record['order']] as $key=>$value) {
+        update_post_meta($id,$key,$value);
+        update_post_meta($id,'_'.$key,'field_neo_'.$key);
+    }
+    return (int)$id;
+}
+add_action('init',function() {
+    $migration='neo_content_catalog_10_4';
+    if (get_option($migration)) return;
+    foreach (neo_schema()['catalog'] as $record) {
+        if ($record['key']!=='catalog-10-4') continue;
+        try {
+            neo_import_catalog_record($record,get_template_directory());
+            update_option($migration,1,false);
+        } catch (Throwable $exception) {
+            error_log('Neo catalog migration failed: '.$exception->getMessage());
+        }
+        break;
+    }
+},30);
 if (defined('WP_CLI') && WP_CLI) {
     WP_CLI::add_command('neo import', function($args,$assoc) {
         $root=$assoc['asset-root']??'';
@@ -207,15 +238,7 @@ if (defined('WP_CLI') && WP_CLI) {
         update_option('neo_site_values',$values,false);
         if (!get_theme_mod('custom_logo') && !empty($values['site_image_001'])) set_theme_mod('custom_logo',$values['site_image_001']);
         foreach (neo_schema()['catalog'] as $record) {
-            if (get_posts(['post_type'=>$record['type'],'meta_key'=>'_neo_import_key','meta_value'=>$record['key'],'fields'=>'ids','numberposts'=>1,'post_status'=>'any'])) continue;
-            $id=wp_insert_post(['post_type'=>$record['type'],'post_title'=>$record['title'],'post_status'=>'publish','menu_order'=>$record['order']]);
-            update_post_meta($id,'_neo_import_key',$record['key']);
-            $term=term_exists($record['group'],'neo_catalog_group');
-            if (!$term) $term=wp_insert_term($record['group_label'],'neo_catalog_group',['slug'=>$record['group']]);
-            wp_set_object_terms($id,[(int)$term['term_id']],'neo_catalog_group');
-            foreach (['catalog_image'=>neo_import_media($record['image'],$root,$record['alt']),'catalog_order'=>$record['order']] as $key=>$value) {
-                update_post_meta($id,$key,$value); update_post_meta($id,'_'.$key,'field_neo_'.$key);
-            }
+            neo_import_catalog_record($record,$root);
         }
         update_option('show_on_front','page'); update_option('page_on_front',$ids['index']);
         update_option('blogname','Neo Associates Ltd.'); update_option('blogdescription','Pharmaceutical Machinery & Engineering Solutions');
