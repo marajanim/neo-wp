@@ -17,7 +17,7 @@ jobs:
   deploy:
     name: Deploy dev.neo-bd.com
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     environment: dev
 
     steps:
@@ -53,8 +53,8 @@ jobs:
           set ftp:ssl-force true
           set ftp:ssl-protect-data true
           set ssl:verify-certificate true
-          mirror --reverse --delete --verbose theme/neo/ themes/neo/
-          mirror --reverse --delete --verbose plugins/neo-content/ plugins/neo-content/
-          mirror --reverse --delete --verbose plugins/neo-pencil/ plugins/neo-pencil/
+          mirror --reverse --delete --parallel=4 --verbose theme/neo/ themes/neo/
+          mirror --reverse --delete --parallel=4 --verbose plugins/neo-content/ plugins/neo-content/
+          mirror --reverse --delete --parallel=4 --verbose plugins/neo-pencil/ plugins/neo-pencil/
           bye
           LFTP
