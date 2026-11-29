@@ -21,42 +21,40 @@ jobs:
     environment: dev
 
     steps:
+      - name: Check out dev branch
+        uses: actions/checkout@v4
+
       - name: Validate deployment configuration
         env:
-          CPANEL_SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
-          CPANEL_SSH_PORT: ${{ secrets.CPANEL_SSH_PORT }}
-          CPANEL_SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
-          CPANEL_SSH_PRIVATE_KEY: ${{ secrets.CPANEL_SSH_PRIVATE_KEY }}
-          CPANEL_SSH_KNOWN_HOSTS: ${{ secrets.CPANEL_SSH_KNOWN_HOSTS }}
+          CPANEL_FTP_HOST: ${{ secrets.CPANEL_FTP_HOST }}
+          CPANEL_FTP_PORT: ${{ secrets.CPANEL_FTP_PORT }}
+          CPANEL_FTP_USERNAME: ${{ secrets.CPANEL_FTP_USERNAME }}
+          CPANEL_FTP_PASSWORD: ${{ secrets.CPANEL_FTP_PASSWORD }}
         run: |
-          for value in CPANEL_SSH_HOST CPANEL_SSH_PORT CPANEL_SSH_USER CPANEL_SSH_PRIVATE_KEY CPANEL_SSH_KNOWN_HOSTS; do
+          for value in CPANEL_FTP_HOST CPANEL_FTP_PORT CPANEL_FTP_USERNAME CPANEL_FTP_PASSWORD; do
             if [ -z "${!value}" ]; then
               echo "::error::Missing required dev environment secret: ${value}"
               exit 1
             fi
           done
 
-      - name: Configure SSH
-        env:
-          SSH_PRIVATE_KEY: ${{ secrets.CPANEL_SSH_PRIVATE_KEY }}
-          SSH_KNOWN_HOSTS: ${{ secrets.CPANEL_SSH_KNOWN_HOSTS }}
-        run: |
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
-          chmod 600 ~/.ssh/id_ed25519
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/known_hosts
+      - name: Install FTPS client
+        run: sudo apt-get update && sudo apt-get install --yes lftp
 
-      - name: Pull dev branch and trigger cPanel deployment
+      - name: Deploy theme and plugins over FTPS
         env:
-          SSH_HOST: ${{ secrets.CPANEL_SSH_HOST }}
-          SSH_PORT: ${{ secrets.CPANEL_SSH_PORT }}
-          SSH_USER: ${{ secrets.CPANEL_SSH_USER }}
+          FTP_HOST: ${{ secrets.CPANEL_FTP_HOST }}
+          FTP_PORT: ${{ secrets.CPANEL_FTP_PORT }}
+          FTP_USERNAME: ${{ secrets.CPANEL_FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.CPANEL_FTP_PASSWORD }}
         run: |
-          ssh -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" 'bash -se' <<'REMOTE'
-          set -euo pipefail
-          repository='/home4/neobd/repositories/neo-wp-dev'
-          git -C "$repository" fetch --prune origin dev
-          git -C "$repository" merge --ff-only origin/dev
-          /usr/local/cpanel/bin/uapi --output=json VersionControlDeployment create repository_root="$repository"
-          REMOTE
+          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" -p "$FTP_PORT" "$FTP_HOST" <<'LFTP'
+          set cmd:fail-exit true
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate true
+          mirror --reverse --delete --verbose theme/neo/ themes/neo/
+          mirror --reverse --delete --verbose plugins/neo-content/ plugins/neo-content/
+          mirror --reverse --delete --verbose plugins/neo-pencil/ plugins/neo-pencil/
+          bye
+          LFTP
