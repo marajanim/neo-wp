@@ -1,0 +1,6 @@
+---
+deployment:
+  tasks:
+    - /bin/cp -a theme/neo/. /home4/neobd/dev.neo-bd.com/wp-content/themes/neo/
+    - /bin/cp -a plugins/neo-content/. /home4/neobd/dev.neo-bd.com/wp-content/plugins/neo-content/
+    - /bin/cp -a plugins/neo-pencil/. /home4/neobd/dev.neo-bd.com/wp-content/plugins/neo-pencil/
