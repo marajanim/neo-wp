@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Neo Content
  * Description: Free structured content, migration and shared editing services for Neo.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Requires PHP: 8.1
  */
 defined('ABSPATH') || exit;
@@ -208,6 +208,30 @@ add_action('init',function() {
         break;
     }
 },30);
+add_action('init',function() {
+    $migration='neo_content_last_logo_2026_11';
+    if (get_option($migration)) return;
+    try {
+        $image=neo_import_media('assets/associates/logo-last.png',get_template_directory(),'LAST Technology logo');
+        $page_ids=get_option('neo_page_ids',[]);
+        $fields=[
+            'index'=>['index_image_006','index_image_021'],
+            'associates'=>['associates_image_004'],
+        ];
+        foreach ($fields as $source=>$keys) {
+            $page_id=absint($page_ids[$source]??0);
+            if (!$page_id) throw new RuntimeException('Missing page for '.$source);
+            foreach ($keys as $key) {
+                update_post_meta($page_id,$key,$image);
+                update_post_meta($page_id,'_'.$key,'field_neo_'.$key);
+            }
+            clean_post_cache($page_id);
+        }
+        update_option($migration,1,false);
+    } catch (Throwable $exception) {
+        error_log('Neo LAST logo migration failed: '.$exception->getMessage());
+    }
+},31);
 if (defined('WP_CLI') && WP_CLI) {
     WP_CLI::add_command('neo import', function($args,$assoc) {
         $root=$assoc['asset-root']??'';

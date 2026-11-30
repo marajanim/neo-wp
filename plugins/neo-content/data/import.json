@@ -1463,7 +1463,7 @@
           "key": "index_image_006",
           "label": "Image: LAST Technology",
           "type": "image",
-          "value": "assets/associates/logo-last.svg",
+          "value": "assets/associates/logo-last.png",
           "alt": "LAST Technology",
           "group": "principals"
         },
@@ -1581,9 +1581,9 @@
         },
         {
           "key": "index_image_021",
-          "label": "Image: logo-last.svg",
+          "label": "Image: LAST Technology logo",
           "type": "image",
-          "value": "assets/associates/logo-last.svg",
+          "value": "assets/associates/logo-last.png",
           "alt": "",
           "group": "principals"
         },
@@ -3731,7 +3731,7 @@
           "key": "associates_image_004",
           "label": "Image: LAST Technology logo",
           "type": "image",
-          "value": "assets/associates/logo-last.svg",
+          "value": "assets/associates/logo-last.png",
           "alt": "LAST Technology logo",
           "group": "associate-network"
         },
