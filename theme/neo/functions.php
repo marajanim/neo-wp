@@ -63,6 +63,29 @@ function neo_catalog_rows($group,$type) {
         echo '<span>'.esc_html($post->post_title).'</span></td></tr>';
     }
 }
+function neo_catalog_process_rows($group,$type) {
+    $posts=get_posts(['post_type'=>$type,'numberposts'=>-1,'meta_key'=>'catalog_order','orderby'=>['meta_value_num'=>'ASC','ID'=>'ASC'],
+        'tax_query'=>[['taxonomy'=>'neo_catalog_group','field'=>'slug','terms'=>$group]]]);
+    $processes=[];
+    foreach ($posts as $post) {
+        $process=trim((string)get_post_meta($post->ID,'catalog_process',true));
+        if (!$process) $process=__('Other equipment','neo');
+        if (!isset($processes[$process])) $processes[$process]=[
+            'order'=>(int)get_post_meta($post->ID,'catalog_process_order',true),
+            'posts'=>[],
+        ];
+        $processes[$process]['posts'][]=$post;
+    }
+    uasort($processes,static fn($a,$b)=>$a['order']<=>$b['order']);
+    foreach ($processes as $process=>$items) {
+        echo '<tr class="catalog-process-heading"><th scope="row">'.esc_html($process).'</th></tr>';
+        foreach ($items['posts'] as $post) {
+            echo '<tr><td class="spec-highlight service-name-with-image">';
+            echo wp_get_attachment_image((int)get_post_meta($post->ID,'catalog_image',true),'full',false,['loading'=>'lazy','sizes'=>'(max-width: 700px) 100vw, 50vw']);
+            echo '<span>'.esc_html($post->post_title).'</span></td></tr>';
+        }
+    }
+}
 add_action('after_setup_theme',function() {
     add_theme_support('title-tag'); add_theme_support('post-thumbnails'); add_theme_support('custom-logo');
     add_theme_support('html5',['search-form','gallery','caption','style','script']);

@@ -91,7 +91,7 @@
 <th data-neo-field="neo_products_services_048"><?php neo_text('neo_products_services_048'); ?></th>
 </tr>
 </thead>
-<tbody><?php neo_catalog_rows('catalog-03', 'neo_product'); ?></tbody>
+<tbody class="catalog-process-groups"><?php neo_catalog_process_rows('catalog-03', 'neo_product'); ?></tbody>
 </table>
 </div>
 </div>

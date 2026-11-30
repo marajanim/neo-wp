@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Neo Content
  * Description: Free structured content, migration and shared editing services for Neo.
- * Version: 0.1.2
+ * Version: 0.1.3
  * Requires PHP: 8.1
  */
 defined('ABSPATH') || exit;
@@ -15,7 +15,12 @@ function neo_schema() {
 function neo_field_definition($owner, $key) {
     if (!$owner) $fields = neo_schema()['site'];
     elseif (in_array(get_post_type($owner), ['neo_product', 'neo_service'], true)) {
-        $fields = [['key'=>'catalog_image', 'type'=>'image'], ['key'=>'catalog_order','type'=>'number']];
+        $fields = [
+            ['key'=>'catalog_image', 'type'=>'image'],
+            ['key'=>'catalog_order','type'=>'number'],
+            ['key'=>'catalog_process','type'=>'text'],
+            ['key'=>'catalog_process_order','type'=>'number'],
+        ];
     } else $fields = neo_schema()['pages'][get_post_meta($owner, '_neo_source', true)]['fields'] ?? [];
     foreach ($fields as $field) if ($field['key'] === $key) return $field;
     return null;
@@ -101,6 +106,8 @@ add_action('acf/init', function() {
     acf_add_local_field_group(['key'=>'group_neo_catalog','title'=>'Catalog details','fields'=>[
         ['key'=>'field_neo_catalog_image','name'=>'catalog_image','label'=>'Image','type'=>'image','return_format'=>'id'],
         ['key'=>'field_neo_catalog_order','name'=>'catalog_order','label'=>'Display order','type'=>'number','min'=>0],
+        ['key'=>'field_neo_catalog_process','name'=>'catalog_process','label'=>'Process group','type'=>'text'],
+        ['key'=>'field_neo_catalog_process_order','name'=>'catalog_process_order','label'=>'Process group order','type'=>'number','min'=>0],
     ],'location'=>[[['param'=>'post_type','operator'=>'==','value'=>'neo_product']],[['param'=>'post_type','operator'=>'==','value'=>'neo_service']]]]);
 });
 add_filter('acf/validate_value',function($valid,$value,$field,$input) {
@@ -178,6 +185,7 @@ function neo_import_media($relative, $root, $alt='') {
     return $cache[$relative]=$id;
 }
 function neo_import_catalog_record($record, $root) {
+    if (array_key_exists('active',$record) && !$record['active']) return 0;
     $existing=get_posts(['post_type'=>$record['type'],'meta_key'=>'_neo_import_key','meta_value'=>$record['key'],'fields'=>'ids','numberposts'=>1,'post_status'=>'any']);
     if ($existing) return (int)$existing[0];
     $image=neo_import_media($record['image'],$root,$record['alt']);
@@ -188,7 +196,12 @@ function neo_import_catalog_record($record, $root) {
     if (is_wp_error($id)) throw new RuntimeException($id->get_error_message());
     update_post_meta($id,'_neo_import_key',$record['key']);
     wp_set_object_terms($id,[(int)$term['term_id']],'neo_catalog_group');
-    foreach (['catalog_image'=>$image,'catalog_order'=>$record['order']] as $key=>$value) {
+    foreach ([
+        'catalog_image'=>$image,
+        'catalog_order'=>$record['order'],
+        'catalog_process'=>$record['process']??'',
+        'catalog_process_order'=>$record['process_order']??0,
+    ] as $key=>$value) {
         update_post_meta($id,$key,$value);
         update_post_meta($id,'_'.$key,'field_neo_'.$key);
     }
@@ -232,6 +245,51 @@ add_action('init',function() {
         error_log('Neo LAST logo migration failed: '.$exception->getMessage());
     }
 },31);
+add_action('init',function() {
+    $migration='neo_content_last_structure_2026_12';
+    if (get_option($migration)) return;
+    try {
+        $page_id=absint(get_option('neo_page_ids',[])['products-services']??0);
+        if (!$page_id) throw new RuntimeException('Missing Products & Services page.');
+        $page_fields=[
+            'neo_products_services_046'=>'LAST Technology Pharma Division',
+            'neo_products_services_047'=>'cGMP Processing Equipment',
+            'neo_products_services_048'=>'Processes & Equipment',
+        ];
+        foreach ($page_fields as $key=>$value) {
+            update_post_meta($page_id,$key,$value);
+            update_post_meta($page_id,'_'.$key,'field_neo_'.$key);
+        }
+        clean_post_cache($page_id);
+
+        foreach (neo_schema()['catalog'] as $record) {
+            if (($record['group']??'')!=='catalog-03') continue;
+            $existing=get_posts(['post_type'=>$record['type'],'meta_key'=>'_neo_import_key','meta_value'=>$record['key'],'fields'=>'ids','numberposts'=>1,'post_status'=>'any']);
+            if (!$existing) {
+                neo_import_catalog_record($record,get_template_directory());
+                continue;
+            }
+            $id=(int)$existing[0];
+            if (array_key_exists('active',$record) && !$record['active']) {
+                wp_update_post(['ID'=>$id,'post_status'=>'draft']);
+                continue;
+            }
+            wp_update_post(['ID'=>$id,'post_title'=>$record['title'],'post_status'=>'publish','menu_order'=>$record['order']]);
+            foreach ([
+                'catalog_order'=>$record['order'],
+                'catalog_process'=>$record['process']??'',
+                'catalog_process_order'=>$record['process_order']??0,
+            ] as $key=>$value) {
+                update_post_meta($id,$key,$value);
+                update_post_meta($id,'_'.$key,'field_neo_'.$key);
+            }
+            clean_post_cache($id);
+        }
+        update_option($migration,1,false);
+    } catch (Throwable $exception) {
+        error_log('Neo LAST structure migration failed: '.$exception->getMessage());
+    }
+},32);
 if (defined('WP_CLI') && WP_CLI) {
     WP_CLI::add_command('neo import', function($args,$assoc) {
         $root=$assoc['asset-root']??'';
