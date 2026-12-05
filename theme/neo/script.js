@@ -655,29 +655,18 @@ function initHomeGallery() {
 
   function showSet(key) {
     const activeSet = sets[key] || sets.all;
-    section.classList.add("is-switching");
     images.forEach((image, index) => {
       const item = activeSet[index];
       if (!item) {
         return;
       }
 
-      image.style.opacity = "0";
-      window.setTimeout(() => {
-        setResponsivePhoto(image, item.src);
-        image.alt = item.alt;
-        image.width = item.width;
-        image.height = item.height;
-        if (captions[index]) {
-          captions[index].textContent = item.caption;
-        }
-        image.style.opacity = "1";
-        const tile = image.closest(".home-gallery-tile");
-        tile?.classList.add("is-refreshed");
-        window.setTimeout(() => tile?.classList.remove("is-refreshed"), 520);
-      }, 90 + index * 45);
+      setResponsivePhoto(image, item.src);
+      image.alt = item.alt;
+      image.width = item.width;
+      image.height = item.height;
+      if (captions[index]) captions[index].textContent = item.caption;
     });
-    window.setTimeout(() => section.classList.remove("is-switching"), 520);
   }
 
   filters.forEach((filter) => {
@@ -952,11 +941,22 @@ function initCursor() {
     cursorDot.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
   }
 
+  let cursorFrame = 0;
+  let cursorX = 0;
+  let cursorY = 0;
   window.addEventListener(
     "pointermove",
     (event) => {
-      setCursorCoordinates(event.clientX, event.clientY);
-      document.body.classList.remove("cursor-hidden");
+      cursorX = event.clientX;
+      cursorY = event.clientY;
+      if (cursorFrame) return;
+      cursorFrame = window.requestAnimationFrame(() => {
+        cursorFrame = 0;
+        setCursorCoordinates(cursorX, cursorY);
+      });
+      if (document.body.classList.contains("cursor-hidden")) {
+        document.body.classList.remove("cursor-hidden");
+      }
     },
     { passive: true },
   );
@@ -1113,7 +1113,14 @@ function initAwwwardsNavigation() {
   );
   const indicator = document.createElement("span");
   const scrim = document.createElement("span");
+  const progressBar = document.createElement("span");
   let scrollFrame = 0;
+  let scrollable = 1;
+  const hasResizeObserver = "ResizeObserver" in window;
+
+  progressBar.className = "nav-scroll-progress";
+  progressBar.setAttribute("aria-hidden", "true");
+  header.append(progressBar);
 
   indicator.className = "nav-active-indicator";
   indicator.setAttribute("aria-hidden", "true");
@@ -1152,35 +1159,44 @@ function initAwwwardsNavigation() {
 
   function updateScrollState() {
     scrollFrame = 0;
-    const scrollable = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+    if (!hasResizeObserver) measureScrollRange();
     const progress = Math.min(Math.max(window.scrollY / scrollable, 0), 1);
-    header.style.setProperty("--nav-progress", `${progress * 100}%`);
+    progressBar.style.transform = `scaleX(${progress})`;
     header.classList.toggle("is-scrolled", window.scrollY > 24);
   }
 
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (!scrollFrame) {
-        scrollFrame = window.requestAnimationFrame(updateScrollState);
-      }
-    },
-    { passive: true }
-  );
+  function measureScrollRange() {
+    scrollable = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+  }
 
-  window.addEventListener("resize", () => positionIndicator(), { passive: true });
+  function scheduleScrollUpdate() {
+    if (!scrollFrame) scrollFrame = window.requestAnimationFrame(updateScrollState);
+  }
+
+  window.addEventListener("scroll", scheduleScrollUpdate, { passive: true });
+
+  window.addEventListener("resize", () => {
+    positionIndicator();
+    measureScrollRange();
+    scheduleScrollUpdate();
+  }, { passive: true });
   scrim.addEventListener("click", () => header.querySelector(".nav-menu-toggle")?.click());
 
-  if ("ResizeObserver" in window) {
+  if (hasResizeObserver) {
     const navResizeObserver = new ResizeObserver(() => positionIndicator());
     navResizeObserver.observe(menu);
+    new ResizeObserver(() => {
+      measureScrollRange();
+      scheduleScrollUpdate();
+    }).observe(document.body);
   }
 
   header.classList.add("nav-enhanced");
   window.requestAnimationFrame(() => {
     header.classList.add("nav-ready");
     positionIndicator();
-    updateScrollState();
+    measureScrollRange();
+    scheduleScrollUpdate();
   });
 }
 
@@ -1235,8 +1251,6 @@ function initProductsEditorial() {
 
   const panels = Array.from(section.querySelectorAll(".tab-panel"));
   const triggers = Array.from(section.querySelectorAll(".tab-trigger"));
-  let sectionVisible = false;
-
   section.classList.add("products-editorial");
 
   panels.forEach((panel, panelIndex) => {
@@ -1248,40 +1262,16 @@ function initProductsEditorial() {
         (heading) => heading.textContent.trim()
       );
 
-      table.querySelectorAll("tbody tr").forEach((row, rowIndex) => {
-        row.style.setProperty("--product-row-index", rowIndex);
+      table.querySelectorAll("tbody tr").forEach((row) => {
         row.querySelectorAll("td").forEach((cell, cellIndex) => {
           cell.dataset.specLabel = labels[cellIndex] || "Specification";
         });
       });
     });
 
-    panel.querySelectorAll(".sub-category-block").forEach((block, index) => {
-      block.style.setProperty("--product-block-index", index);
-    });
-
-    panel.querySelectorAll(".service-flow-card").forEach((card, index) => {
-      card.style.setProperty("--service-flow-index", index);
-    });
   });
 
-  function revealActivePanel() {
-    if (!sectionVisible) {
-      return;
-    }
-
-    panels.forEach((panel) => panel.classList.remove("is-product-revealed"));
-    const activePanel = panels.find((panel) => panel.classList.contains("active"));
-
-    if (activePanel) {
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => activePanel.classList.add("is-product-revealed"));
-      });
-    }
-  }
-
   triggers.forEach((trigger, index) => {
-    trigger.addEventListener("click", () => window.requestAnimationFrame(revealActivePanel));
     trigger.addEventListener("keydown", (event) => {
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
         return;
@@ -1298,27 +1288,6 @@ function initProductsEditorial() {
     });
   });
 
-  window.addEventListener("hashchange", () => window.requestAnimationFrame(revealActivePanel));
-
-  if (prefersReducedMotion.matches || !("IntersectionObserver" in window)) {
-    sectionVisible = true;
-    section.classList.add("is-products-visible");
-    panels.forEach((panel) => panel.classList.add("is-product-revealed"));
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        sectionVisible = true;
-        section.classList.add("is-products-visible");
-        revealActivePanel();
-        observer.disconnect();
-      }
-    },
-    { threshold: 0.05, rootMargin: "0px 0px -8% 0px" }
-  );
-  observer.observe(section);
 }
 
 function initAchievementSection() {
@@ -1358,39 +1327,22 @@ function initAchievementSection() {
       return;
     }
 
-    counters.forEach((counter, idx) => {
-      const target = parseInt(counter.dataset.count, 10) || 0;
-      const duration = 1500;
-      const startDelay = idx * 60;
-      let startTime = null;
-
-      function updateCounter(currentTime) {
-        if (!startTime) {
-          startTime = currentTime;
-        }
-        const elapsed = currentTime - startTime - startDelay;
-
-        if (elapsed < 0) {
-          window.requestAnimationFrame(updateCounter);
-          return;
-        }
-
-        const progress = Math.min(Math.max(elapsed / duration, 0), 1);
-        // High-end smooth easeOutExpo curve
-        const ease = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-        const currentVal = Math.round(ease * target);
-
-        counter.textContent = currentVal;
-
-        if (progress < 1) {
-          window.requestAnimationFrame(updateCounter);
-        } else {
-          counter.textContent = target;
-        }
-      }
-
-      window.requestAnimationFrame(updateCounter);
-    });
+    const values = Array.from(counters, (counter) => ({
+      counter,
+      target: parseInt(counter.dataset.count, 10) || 0,
+    }));
+    let startTime;
+    function updateCounters(now) {
+      startTime ??= now;
+      const progress = Math.min((now - startTime) / 700, 1);
+      const eased = 1 - (1 - progress) ** 3;
+      values.forEach(({ counter, target }) => {
+        const value = String(Math.round(eased * target));
+        if (counter.textContent !== value) counter.textContent = value;
+      });
+      if (progress < 1) window.requestAnimationFrame(updateCounters);
+    }
+    window.requestAnimationFrame(updateCounters);
   }
 
   // 3. Interactive Mouse Spotlight & 3D Tilt Physics
@@ -1460,6 +1412,14 @@ function initAssociateSection() {
     { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
   );
   observer.observe(section);
+
+  const marquee = section.querySelector(".associate-marquee");
+  if (marquee) {
+    marquee.classList.add("marquee-out-of-view");
+    new IntersectionObserver(([entry]) => {
+      marquee.classList.toggle("marquee-out-of-view", !entry.isIntersecting);
+    }).observe(marquee);
+  }
 
   // 2. Interactive Spotlight on Hover for Associate Cards
   const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;

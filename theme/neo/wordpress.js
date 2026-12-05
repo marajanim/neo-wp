@@ -16,11 +16,15 @@ document.addEventListener('keydown', event => {
   const toolbar = document.getElementById('wpadminbar');
   if (!toolbar || !document.body.classList.contains('admin-bar')) return;
   let frame = 0;
+  let previousHeight = -1;
   function updateToolbarOffset() {
     frame = 0;
     const rect = toolbar.getBoundingClientRect();
     const visibleHeight = Math.max(0, Math.min(rect.bottom, innerHeight) - Math.max(0, rect.top));
-    document.body.style.setProperty('--neo-admin-bar-offset', `${visibleHeight}px`);
+    if (visibleHeight !== previousHeight) {
+      document.body.style.setProperty('--neo-admin-bar-offset', `${visibleHeight}px`);
+      previousHeight = visibleHeight;
+    }
   }
   function scheduleUpdate() {
     if (!frame) frame = requestAnimationFrame(updateToolbarOffset);
