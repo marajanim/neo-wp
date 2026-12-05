@@ -290,6 +290,19 @@ add_action('init',function() {
         error_log('Neo LAST structure migration failed: '.$exception->getMessage());
     }
 },32);
+add_action('init', function() {
+    $migration = 'neo_content_sterilization_heading_2026_12';
+    if (get_option($migration) || !get_option('neo_content_last_structure_2026_12')) return;
+
+    $page_id = absint(get_option('neo_page_ids', [])['products-services'] ?? 0);
+    if (get_post_type($page_id) !== 'page') return;
+
+    $key = 'neo_products_services_046';
+    $heading = neo_field_definition($page_id, $key)['value'] ?? '';
+    if ($heading === '') return;
+    if (get_post_meta($page_id, $key, true) !== $heading && !update_post_meta($page_id, $key, $heading)) return;
+    update_option($migration, 1, false);
+},33);
 if (defined('WP_CLI') && WP_CLI) {
     WP_CLI::add_command('neo import', function($args,$assoc) {
         $root=$assoc['asset-root']??'';
