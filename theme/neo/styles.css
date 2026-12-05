@@ -68,6 +68,18 @@ a {
   text-decoration: none;
 }
 
+/* Native cursor keeps the syringe artwork without a pointer-move handler. */
+@media (hover: hover) and (pointer: fine) {
+  :where(.site-header, main, .site-footer) {
+    --neo-syringe-cursor: url("assets/mouse-pointer/syringe-cursor-32.png") 3 4;
+    cursor: var(--neo-syringe-cursor), auto;
+  }
+
+  :where(.site-header, main, .site-footer) :where(:any-link, button:enabled, [role="button"]) {
+    cursor: var(--neo-syringe-cursor), pointer;
+  }
+}
+
 .site-header {
   position: fixed;
   z-index: 20;
