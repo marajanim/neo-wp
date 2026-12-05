@@ -1,6 +1,3 @@
-const cursor = document.querySelector(".cursor");
-const cursorRing = document.querySelector(".cursor-ring");
-const cursorDot = document.querySelector(".cursor-dot");
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 function splitHeroTitle() {
@@ -917,78 +914,6 @@ function initIntroExperience() {
 }
 
 initIntroExperience();
-
-function initCursor() {
-  const supportsCursor =
-    cursor &&
-    cursorRing &&
-    cursorDot &&
-    window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
-    !prefersReducedMotion.matches;
-
-  if (!supportsCursor) {
-    return;
-  }
-
-  const syringeFixedRotation = 1.2;
-  const syringeStart = { x: 7.5, y: 78 };
-  const interactiveSelector = "a, button, .button, .text-link, [role='button']";
-
-  document.body.classList.add("cursor-ready", "cursor-hidden");
-
-  function setCursorCoordinates(x, y) {
-    cursorRing.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${syringeFixedRotation}rad) translate(-${syringeStart.x}%, -${syringeStart.y}%)`;
-    cursorDot.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
-  }
-
-  let cursorFrame = 0;
-  let cursorX = 0;
-  let cursorY = 0;
-  window.addEventListener(
-    "pointermove",
-    (event) => {
-      cursorX = event.clientX;
-      cursorY = event.clientY;
-      if (cursorFrame) return;
-      cursorFrame = window.requestAnimationFrame(() => {
-        cursorFrame = 0;
-        setCursorCoordinates(cursorX, cursorY);
-      });
-      if (document.body.classList.contains("cursor-hidden")) {
-        document.body.classList.remove("cursor-hidden");
-      }
-    },
-    { passive: true },
-  );
-
-  document.addEventListener("pointerover", (event) => {
-    if (event.target.closest(interactiveSelector)) {
-      document.body.classList.add("cursor-hover");
-    }
-  });
-
-  document.addEventListener("pointerout", (event) => {
-    if (event.target.closest(interactiveSelector)) {
-      document.body.classList.remove("cursor-hover");
-    }
-  });
-
-  document.addEventListener("pointerdown", () => {
-    document.body.classList.add("cursor-pressed");
-  });
-
-  document.addEventListener("pointerup", () => {
-    document.body.classList.remove("cursor-pressed");
-  });
-
-  document.addEventListener("mouseleave", () => {
-    document.body.classList.add("cursor-hidden");
-  });
-
-  document.addEventListener("mouseenter", () => {
-    document.body.classList.remove("cursor-hidden");
-  });
-}
 
 function initNavDropdowns() {
   const dropdowns = document.querySelectorAll(".nav-dropdown");
@@ -1971,7 +1896,6 @@ initAwwwardsStoryCards();
 initAwwwardsPurposeCards();
 initAwwwardsTeamPage();
 initNavDropdowns();
-initCursor();
 initHeroExperience();
 initAchievementSection();
 initAssociateSection();

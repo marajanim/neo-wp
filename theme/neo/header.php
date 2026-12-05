@@ -4,7 +4,6 @@
 <head><meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width, initial-scale=1"><?php wp_head(); ?></head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
-<div class="cursor" aria-hidden="true"><span class="cursor-ring"></span><span class="cursor-dot"></span></div>
 <header class="site-header" aria-label="<?php esc_attr_e('Primary navigation','neo'); ?>">
   <a class="brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="<?php echo esc_attr(get_bloginfo('name')); ?>">
     <?php $logo=get_theme_mod('custom_logo'); if ($logo) echo wp_get_attachment_image($logo,'full',false,['alt'=>get_bloginfo('name'),'data-neo-image'=>'site_image_001','data-neo-owner'=>'0']); ?>
