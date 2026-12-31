@@ -379,11 +379,12 @@
 </div>
 <div class="division-personnel-list">
 <span class="personnel-chip personnel-chip-lead"><strong data-neo-field="neo_team_organogram_123"><?php neo_text('neo_team_organogram_123'); ?></strong> Sr. Manager, Technical Services</span>
+<span class="personnel-chip"><strong>Rakib</strong> Manager, Technical Services</span>
 <span class="personnel-chip"><strong data-neo-field="neo_team_organogram_124"><?php neo_text('neo_team_organogram_124'); ?></strong> Asst. Manager, Technical Services</span>
 <span class="personnel-chip"><strong data-neo-field="neo_team_organogram_125"><?php neo_text('neo_team_organogram_125'); ?></strong> Asst. Manager, Technical Services</span>
 <span class="personnel-chip"><strong data-neo-field="neo_team_organogram_126"><?php neo_text('neo_team_organogram_126'); ?></strong> Sr. Service Engineer</span>
 <span class="personnel-chip"><strong data-neo-field="neo_team_organogram_127"><?php neo_text('neo_team_organogram_127'); ?></strong> Service Engineer</span>
-<span class="personnel-chip"><strong data-neo-field="neo_team_organogram_128"><?php neo_text('neo_team_organogram_128'); ?></strong> Service Engineer</span>
+<span class="personnel-chip"><strong data-neo-field="neo_team_organogram_128"><?php neo_text('neo_team_organogram_128'); ?></strong> Sr. Service Engineer</span>
 </div>
 </div>
 <div class="technical-services-division-card" data-tilt-card="">
