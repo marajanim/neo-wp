@@ -1,13 +1,8 @@
 name: Deploy live website
 
-# Pushing theme or plugin changes to main updates https://neo-bd.com.
+# Automatic live deploys now run from .github/workflows/deploy.yml (theme only).
+# This workflow stays available for a manual check, full upload, or pull.
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - theme/**
-      - plugins/**
   workflow_dispatch:
     inputs:
       action:

@@ -1,0 +1,131 @@
+name: Deploy theme to live site
+
+# Uploads only theme/neo to the live WordPress theme directory.
+# Does not touch plugins, uploads, wp-config.php, WordPress core, or the database.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - theme/neo/**
+      - .github/workflows/deploy.yml
+  workflow_dispatch:
+
+concurrency:
+  group: neo-live-theme-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy theme/neo
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DEPLOY_PROTOCOL: ${{ vars.DEPLOY_PROTOCOL || secrets.DEPLOY_PROTOCOL || 'ftp' }}
+
+    steps:
+      - name: Check out main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Check required deploy secrets
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_REMOTE_DIR: ${{ secrets.FTP_REMOTE_DIR }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for name in FTP_SERVER FTP_USERNAME FTP_PASSWORD FTP_REMOTE_DIR; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing required secret: ${name}. Add it under Settings → Secrets and variables → Actions. See DEPLOY.md."
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Nothing was uploaded."
+            exit 1
+          fi
+
+          protocol="${DEPLOY_PROTOCOL}"
+          case "$protocol" in
+            ftp|ftps|ftps-legacy|sftp) ;;
+            *)
+              echo "::error::DEPLOY_PROTOCOL must be ftp, ftps, ftps-legacy, or sftp (lowercase). Nothing was uploaded."
+              exit 1
+              ;;
+          esac
+
+          case "$FTP_REMOTE_DIR" in
+            */) ;;
+            *)
+              echo "::error::FTP_REMOTE_DIR must end with a trailing slash, for example /public_html/wp-content/themes/neo/. Nothing was uploaded."
+              exit 1
+              ;;
+          esac
+
+          remote="${FTP_REMOTE_DIR%/}"
+          case "$remote" in
+            */themes/neo|themes/neo|/|. )
+              ;;
+            *)
+              echo "::error::FTP_REMOTE_DIR must be the live theme directory (path ending in themes/neo/) or / if the FTP account is already limited to that folder. Nothing was uploaded."
+              exit 1
+              ;;
+          esac
+
+          if [ ! -d theme/neo ]; then
+            echo "::error::theme/neo is missing from the checkout. Nothing was uploaded."
+            exit 1
+          fi
+
+          echo "Deploy secrets are present. Protocol: ${protocol}."
+
+      - name: Deploy theme over FTP/FTPS
+        if: ${{ env.DEPLOY_PROTOCOL != 'sftp' }}
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ secrets.FTP_PORT || 21 }}
+          protocol: ${{ env.DEPLOY_PROTOCOL }}
+          local-dir: ./theme/neo/
+          server-dir: ${{ secrets.FTP_REMOTE_DIR }}
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+
+      - name: Deploy theme over SFTP
+        if: ${{ env.DEPLOY_PROTOCOL == 'sftp' }}
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_REMOTE_DIR: ${{ secrets.FTP_REMOTE_DIR }}
+          FTP_PORT: ${{ secrets.FTP_PORT }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -qq --yes lftp
+          port="${FTP_PORT:-22}"
+          remote="${FTP_REMOTE_DIR}"
+          case "$remote" in
+            */) ;;
+            *) remote="${remote}/" ;;
+          esac
+          # Incremental upload only. No mirror --delete, so untracked remote files stay.
+          lftp -u "$FTP_USERNAME","$FTP_PASSWORD" -p "$port" "sftp://$FTP_SERVER" <<LFTP
+          set cmd:fail-exit true
+          set net:max-retries 3
+          set net:timeout 30
+          set sftp:auto-confirm yes
+          mirror --reverse --parallel=4 --verbose theme/neo/ ${remote}
+          bye
+          LFTP
