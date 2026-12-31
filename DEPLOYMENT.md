@@ -1,13 +1,17 @@
 # Deployment
 
+Automatic live theme deploys use `.github/workflows/deploy.yml` and the secrets in `DEPLOY.md`.
+
 | Push to | Updates | Workflow |
 | --- | --- | --- |
-| `main` | https://neo-bd.com (live) | `.github/workflows/deploy-live.yml` |
+| `main` | https://neo-bd.com theme (`wp-content/themes/neo`) | `.github/workflows/deploy.yml` |
 | `dev` | https://dev.neo-bd.com | `.github/workflows/deploy-dev.yml` |
 
-Only `theme/neo`, `plugins/neo-content` and `plugins/neo-pencil` are deployed. WordPress itself, other plugins, uploads and the database are not part of the upload, so text and images edited in WordPress or with the Pencil stay as they are.
+`.github/workflows/deploy-live.yml` remains available as a manual live check, full upload, or pull.
 
-## What a live deployment does
+The automatic `main` workflow uploads only `theme/neo`. WordPress itself, plugins, uploads and the database are not part of that upload, so text and images edited in WordPress or with the Pencil stay as they are.
+
+## What a manual live deployment does
 
 1. Checks the syntax of every PHP file.
 2. Compares the live code with Git. If a file was edited directly on the server, it stops without uploading anything.
